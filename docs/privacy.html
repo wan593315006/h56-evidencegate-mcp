@@ -60,7 +60,7 @@
     <li>upstream HTTP status, and on success the gate status (and decision, when one was reached)</li>
     <li>elapsed milliseconds, and the reason a response failed validation</li>
   </ul>
-  <p>Those log lines are held by Atlassian under the retention settings of the site that installed the app, not by the app itself.</p>
+  <p>Those log lines are written to Atlassian's Forge app logs, not to storage the app controls.</p>
 
   <h2>Personal data</h2>
   <p>The app defines no field for personal data and asks for none. It does not read the caller's identity, and it does not treat the <code>request</code> string as a record about a person — the string selects which registered scenario to evaluate, and the evaluation service reports it back as such (<code>user_text_role</code>) rather than as evidence.</p>
@@ -68,12 +68,12 @@
   <p class="note">The app declares <em>Stores personal data: No</em> in its distribution settings. That declaration is about what the app itself persists, which is nothing. It is not a claim that the <code>request</code> string is free of personal data, and this page does not make that claim.</p>
 
   <h2>Retention</h2>
-  <p>The app holds nothing after a call returns, so there is no stored copy inside the app to retrieve or delete. The evaluation service exposes no endpoint for reading back a past request or receipt; the only way to obtain a receipt is the inline copy in the response.</p>
-  <p>What this page cannot state is the retention window inside the evaluation service. That service is operated separately, its server-side retention is not documented publicly, and it has not been verified from outside. The app's own behaviour — no persistence, no read-back path — is the part that can be stated without qualification; the service's storage is a boundary this page marks rather than describes.</p>
-  <p>Forge platform logs follow the host site's retention policy, which the site administrator sets.</p>
+  <p>The app holds nothing after a call returns, so there is no stored copy inside the app to retrieve or delete. The app provides no tool for reading back a past request or receipt; the only way to obtain a receipt is the copy returned in the response.</p>
+  <p>What this page cannot state is the retention window inside the evaluation service. That service is operated separately, its server-side retention is not documented publicly, and it has not been verified from outside. The app's own behaviour — no persistence, no read-back tool — is the part that can be stated without qualification; the service's storage is a boundary this page marks rather than describes.</p>
+  <p>Forge app logs are retained by Atlassian, not by the app. Atlassian's documentation states that logs are only available for the past 30 days.</p>
 
   <h2>Your site's administrator</h2>
-  <p>The app is installed by a site administrator, who controls whether it stays installed and can remove it at any time. Removing the app stops all tool calls immediately. Requests to inspect or delete platform log entries go to that administrator, because those logs belong to the site.</p>
+  <p>The app is installed by a site administrator, who controls whether it stays installed and can remove it at any time. Removing the app stops all tool calls immediately. Requests about platform log entries go to that administrator, because whether developers can read those logs is decided from that site's settings.</p>
 
   <h2>Changes</h2>
   <p>If the app's data handling changes, this page is updated and the date above changes with it. The current version of the app and this policy are the ones published for the Atlassian Codegeist 2026 submission.</p>
