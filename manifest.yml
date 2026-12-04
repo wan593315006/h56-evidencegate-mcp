@@ -1,0 +1,65 @@
+modules:
+  rovo:mcp:
+    - key: h56-evidencegate-mcp
+      name: "H56 EvidenceGate"
+      tools:
+        - list-scenarios
+        - evaluate-eligibility
+        - kernel-self-check
+
+  action:
+    - key: list-scenarios
+      name: List H56 scenarios
+      function: listScenarios
+      actionVerb: GET
+      description: >
+        List the evaluation scenarios registered in the H56 governance kernel.
+        Call this first to discover which requests can be gated.
+
+    - key: evaluate-eligibility
+      name: Evaluate eligibility
+      function: evaluateEligibility
+      actionVerb: GET
+      description: >
+        Run the H56 evidence-based eligibility gate for a registered scenario.
+        Returns the gate decision plus an inline auditable receipt:
+        decision_id, semantic_sha256, evidence_grade, native call count.
+      inputs:
+        scenario_id:
+          title: Scenario ID
+          type: string
+          required: true
+          description: "Registered H56 scenario identifier (see list-scenarios)"
+        request:
+          title: Request text
+          type: string
+          required: true
+          description: "The request to evaluate, as natural language (used to select the scenario)"
+
+    - key: kernel-self-check
+      name: Kernel self-check
+      function: kernelSelfCheck
+      actionVerb: GET
+      description: >
+        Verify H56 kernel integrity before trusting any gate decision.
+        Returns kernel_ready plus closure member count and a probe decision.
+
+  function:
+    - key: listScenarios
+      handler: index.listScenarios
+    - key: evaluateEligibility
+      handler: index.evaluateEligibility
+    - key: kernelSelfCheck
+      handler: index.kernelSelfCheck
+
+permissions:
+  external:
+    fetch:
+      backend:
+        - h56-qualification-gate.app.workbuddy.host
+
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+  id: ari:cloud:ecosystem::app/66ad3c20-4bf4-4552-bcff-096a49168fe2

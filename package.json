@@ -1,0 +1,15 @@
+{
+  "name": "h56-evidencegate-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "H56 EvidenceGate MCP - evidence-based eligibility gating exposed as Rovo MCP tools (Codegeist 2026)",
+  "main": "src/index.js",
+  "scripts": {
+    "deploy": "forge deploy",
+    "install:demo": "forge install --demo-site",
+    "lint": "node --check src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

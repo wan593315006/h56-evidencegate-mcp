@@ -1,0 +1,7 @@
+node_modules/
+.forge_env
+.env
+*.log
+__pycache__/
+*.pyc
+.workbuddy/
