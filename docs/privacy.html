@@ -27,6 +27,7 @@
   table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 15px; }
   th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #e3e6ea; vertical-align: top; }
   th { font-weight: 600; color: #3f4650; background: #f0f2f5; }
+  .note { border-left: 3px solid #d0d5db; padding: 2px 0 2px 16px; color: #3f4650; margin: 0 0 16px; }
   footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #e3e6ea; color: #6b7280; font-size: 14px; }
   a { color: #1a5fb4; }
 </style>
@@ -35,41 +36,54 @@
 <main>
   <p class="eyebrow">H56 EvidenceGate · Forge app</p>
   <h1>Privacy Policy</h1>
-  <p class="meta">Last updated: 4 December 2026 · Applies to the Forge app <code>h56-evidencegate-mcp</code></p>
+  <p class="meta">Last updated: 5 December 2026 · Applies to the Forge app <code>h56-evidencegate-mcp</code></p>
 
-  <p>H56 EvidenceGate is an Atlassian Forge app that exposes three MCP tools to Rovo: <code>list-scenarios</code>, <code>evaluate-eligibility</code>, and <code>kernel-self-check</code>. This page states what the app does with data when those tools are called.</p>
+  <p>H56 EvidenceGate is an Atlassian Forge app that exposes three MCP tools to Rovo: <code>list-scenarios</code>, <code>evaluate-eligibility</code>, and <code>kernel-self-check</code>. This page states what the app does with data when those tools are called. It is written against the app source and against probes of the evaluation service, not against intent.</p>
 
-  <h2>What the app sends</h2>
-  <p>When a tool is invoked, the app forwards the tool arguments to a single external endpoint for evaluation:</p>
+  <h2>What leaves the app</h2>
+  <p>Two tool arguments are forwarded over HTTPS to a single evaluation service, operated separately from this Forge app, for the duration of one call:</p>
   <table>
     <tr><th>Direction</th><th>Data</th><th>Destination</th></tr>
-    <tr><td>Outbound</td><td>Scenario identifier and the request text supplied to the tool</td><td><code>https://h56-qualification-gate.app.workbuddy.host</code> over HTTPS</td></tr>
+    <tr><td>Outbound</td><td><code>scenario_id</code>, and the <code>request</code> text exactly as the calling agent supplied it</td><td><code>https://h56-qualification-gate.app.workbuddy.host</code> over HTTPS</td></tr>
     <tr><td>Inbound</td><td>Verdict, evidence grade, and an inline receipt</td><td>Returned to the calling agent in the same response</td></tr>
   </table>
+
+  <p class="note"><strong>The app does not inspect, filter, or redact the <code>request</code> text.</strong> It is a free-form string chosen by the caller. If a caller puts a person's name, an email address, a ticket key, or any other identifier into <code>request</code>, that string is transmitted verbatim to the evaluation service. Nothing in the app replaces or strips it.</p>
+
   <p>No other external service is contacted. The app has no analytics, no advertising SDK, and no telemetry endpoint.</p>
 
   <h2>What the app stores</h2>
-  <p>The app does not use Forge storage or any database. It does not write request or response content to disk, and it keeps no record of who called a tool.</p>
-  <p>Operational log lines are written to the Atlassian Forge platform log — tool name, scenario identifier, and HTTP status. These logs are held by Atlassian under the retention settings of the site that installed the app, not by the app itself.</p>
+  <p>The app does not use Forge storage, key-value storage, or any database. It does not write request or response content to disk. It does not record which user invoked a tool: the tool handlers read only <code>scenario_id</code> and <code>request</code>, and no account identifier is written anywhere.</p>
+  <p>Each call appends one line to the Atlassian Forge platform log. The fields written are fixed, and <code>request</code> is not among them:</p>
+  <ul>
+    <li>tool name and <code>scenario_id</code></li>
+    <li>upstream HTTP status, and on success the gate status (and decision, when one was reached)</li>
+    <li>elapsed milliseconds, and the reason a response failed validation</li>
+  </ul>
+  <p>Those log lines are held by Atlassian under the retention settings of the site that installed the app, not by the app itself.</p>
 
   <h2>Personal data</h2>
-  <p>The app does not collect names, email addresses, account identifiers, or any other personal data. Tool inputs are evaluation scenarios describing an action to be assessed, not records about a person.</p>
-  <p>For the avoidance of doubt: the app declares <em>Stores personal data: No</em> in its distribution settings, and that declaration matches the behaviour described above.</p>
+  <p>The app defines no field for personal data and asks for none. It does not read the caller's identity, and it does not treat the <code>request</code> string as a record about a person — the string selects which registered scenario to evaluate, and the evaluation service reports it back as such (<code>user_text_role</code>) rather than as evidence.</p>
+  <p>That design does not prevent personal data from being sent. The app has no vocabulary for what a caller writes, so the only control is at the caller: keep <code>request</code> to a description of the action being assessed, and leave names, addresses, and account identifiers out of it.</p>
+  <p class="note">The app declares <em>Stores personal data: No</em> in its distribution settings. That declaration is about what the app itself persists, which is nothing. It is not a claim that the <code>request</code> string is free of personal data, and this page does not make that claim.</p>
 
   <h2>Retention</h2>
-  <p>Request and response content is held only for the duration of a single tool call. Because nothing is persisted by the app, there is no stored copy to delete. Platform logs follow the host site's own retention policy.</p>
+  <p>The app holds nothing after a call returns, so there is no stored copy inside the app to retrieve or delete. The evaluation service exposes no endpoint for reading back a past request or receipt; the only way to obtain a receipt is the inline copy in the response.</p>
+  <p>What this page cannot state is the retention window inside the evaluation service. That service is operated separately, its server-side retention is not documented publicly, and it has not been verified from outside. The app's own behaviour — no persistence, no read-back path — is the part that can be stated without qualification; the service's storage is a boundary this page marks rather than describes.</p>
+  <p>Forge platform logs follow the host site's retention policy, which the site administrator sets.</p>
 
   <h2>Your site's administrator</h2>
-  <p>The app is installed by a site administrator, who controls whether it stays installed and can remove it at any time. Removing the app stops all tool calls immediately.</p>
+  <p>The app is installed by a site administrator, who controls whether it stays installed and can remove it at any time. Removing the app stops all tool calls immediately. Requests to inspect or delete platform log entries go to that administrator, because those logs belong to the site.</p>
 
   <h2>Changes</h2>
   <p>If the app's data handling changes, this page is updated and the date above changes with it. The current version of the app and this policy are the ones published for the Atlassian Codegeist 2026 submission.</p>
 
   <h2>Contact</h2>
-  <p>Questions about this policy: <a href="mailto:593315006@qq.com">593315006@qq.com</a></p>
+  <p>Questions about this policy, or a request concerning data described above: <a href="mailto:593315006@qq.com">593315006@qq.com</a></p>
 
   <footer>
-    H56 EvidenceGate · Forge app <code>ari:cloud:ecosystem::app/66ad3c20-4bf4-4552-bcff-096a49168fe2</code>
+    H56 EvidenceGate · Forge app <code>ari:cloud:ecosystem::app/66ad3c20-4bf4-4552-bcff-096a49168fe2</code><br>
+    Basis: <code>src/index.js</code> (outbound payload, log statements, absence of storage calls) and read-only probes of the evaluation service on 25 November and 5 December 2026.
   </footer>
 </main>
 </body>
