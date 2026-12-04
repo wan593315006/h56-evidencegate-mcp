@@ -54,7 +54,7 @@ Rovo agent
 
 The Forge layer does not re-implement the kernel. It normalises arguments, calls the gateway over HTTPS with a deadline, validates the response against the contract above, and returns the envelope. The verdict is computed by the kernel, not by the agent and not by this app.
 
-Call deadline is 55 s with an abort signal; the app logs tool name, scenario id, and HTTP status to the Forge platform log. It writes nothing to Forge storage — see [docs/privacy.html](docs/privacy.html).
+Call deadline is 55 s with an abort signal. The app logs tool name, scenario id, upstream HTTP status, gate status (and decision, when reached), elapsed milliseconds, and validation-failure reasons to the Forge platform log; the `request` text is never logged. It writes nothing to Forge storage — see [docs/privacy.html](docs/privacy.html).
 
 ---
 
@@ -76,7 +76,8 @@ forge install --upgrade
 
 ## Status notes, stated plainly
 
-- **Deployed to production** on 2026-12-04. The app was accepted by the platform and installs on a Jira site; end-to-end acceptance across four paths (success, infeasible, input rejection, network error) was run in Rovo on 2026-11-25 and the Forge invocation log export is archived with the submission package.
+- **Deployed to production** on 2026-12-04 13:30:27 UTC; the platform reports `Success`. That is a deployment, not an acceptance: no production installation exists, so the production build has not been invoked. See `forge deploy list` / `forge environments list` / `forge install list` in the submission package.
+- **Four-path acceptance was run against the development environment**, on 2026-11-25, on the Jira site `one-atlas-nbhy.atlassian.net` (installation `8c406017-…`, app version 2). The four paths are success, infeasible, input rejection, and network error; the Forge invocation log export is archived with the submission package. Those results describe version 2 as deployed to development, not the 2026-12-04 production deployment.
 - **Not eligible for the Runs on Atlassian program.** The platform returns `not eligible for the Runs on Atlassian program` because the app declares `permissions.external.fetch` to reach an external gateway. This is expected, not a defect, and no submission material claims otherwise.
 - **The gateway is a single external dependency.** The evaluation kernel runs outside Atlassian's boundary by design: the point of the exercise is that a verdict comes from a kernel the agent cannot rewrite. If that endpoint is unavailable, the tools fail closed with an explicit error rather than degrading to a permissive default.
 
@@ -86,7 +87,7 @@ forge install --upgrade
 
 ## Demo gateway
 
-Evaluation requests go to `https://h56-qualification-gate.app.workbuddy.host`, gated by a share code embedded in `src/index.js`. The code is scoped to the six registered scenarios and the endpoint carries no user data. It is rotated after the competition ends.
+Evaluation requests go to `https://h56-qualification-gate.app.workbuddy.host`, gated by a share code embedded in `src/index.js`. The endpoint receives two things: the share code, and the `scenario_id` plus `request` text the caller supplied. It returns a verdict and an inline receipt. The `request` string is free-form and the app does not filter it, so personal data written into it leaves the app boundary; the evaluation service's server-side retention is not documented. See [docs/privacy.html](docs/privacy.html). The share code is rotated after the competition ends.
 
 ---
 
