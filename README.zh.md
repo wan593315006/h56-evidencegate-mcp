@@ -5,6 +5,7 @@ Codegeist 2026 参赛 app：把 H56 证据驱动的资格门控内核以 MCP 工
 - 赛道：Bonus — Best App with Atlassian MCP（`rovo:mcp` 模块）；主赛道 **Software Teams**（2026-12-04 表态，表单第 4 步确认字段名）
 - 文档键：`P6_H56_MCP_APP_20261125`
 - 状态：**v2.6.0 已部署 development（= v2.3.0 合同 + 观测日志）；F1–F3 + R1–R3 全部整改完成；Rovo 站内端到端四路径验收全 PASS，Forge 调用回执官方导出原件已归档；开口仅剩外部第三方接入**；2026-12-04 只读复核：34/34 复跑通过、源码四件（src/test/manifest/package）哈希与登记一致、网关实测可用
+- 2026-12-05 追加：production 已由共享链接安装（`8835cb57-fb5f-4023-9e7b-77c924599128`）并在该环境实测两次（S-C01 `DECIDED/FEASIBLE`、S-B06 `REJECTED`）；装之前先卸载了 development 安装 `8c406017-…`，否则安装页报 `Installation already exists on this product`、Install 按钮不可用。回执见 `02_证据与回执/install_20261205/`
 - 平台资格：部署回执原文 `not eligible for the Runs on Atlassian program`（v2.3.0、v2.6.0 各一次），因 `permissions.external.fetch` 走外部网关；对外材料不得声称 Runs on Atlassian。登记见 `02_证据与回执/REGISTER_RECORD.md` §十四
 - 审计与整改记录：`02_证据与回执/CODEX_DEPLOY_AUDIT_20261125.md`、`CODEX_DEPLOY_REAUDIT_20261125.md`、`CODEX_V220_REAUDIT_20261125.md`；整改登记 `02_证据与回执/REGISTER_RECORD.md` §8-11；端到端验收 `02_证据与回执/rovo_e2e_20261125/E2E_ACCEPTANCE.md`（含 Forge 官方日志导出原件）
 

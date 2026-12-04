@@ -60,7 +60,7 @@ Call deadline is 55 s with an abort signal. The app logs tool name, scenario id,
 
 ## Install and try
 
-Installation link is published on the Atlassian Codegeist 2026 submission page. The app requires a Jira site where you are an administrator; Rovo then discovers the three tools.
+Installation link is published on the Atlassian Codegeist 2026 submission page. The app requires a Jira site where you are an administrator. Rovo lists the three tools under the app in Tools → Add tools; add them to an agent before asking it anything, because an agent with no tools attached answers from its own knowledge instead of calling the gate.
 
 To try it locally you need the Forge CLI (`npm i -g @forge/cli`, Node 22.23+ or 24.22+) and an Atlassian API token:
 
@@ -76,8 +76,9 @@ forge install --upgrade
 
 ## Status notes, stated plainly
 
-- **Deployed to production** on 2026-12-04 13:30:27 UTC; the platform reports `Success`. That is a deployment, not an acceptance: no production installation exists, so the production build has not been invoked. See `forge deploy list` / `forge environments list` / `forge install list` in the submission package.
-- **Four-path acceptance was run against the development environment**, on 2026-11-25, on the Jira site `one-atlas-nbhy.atlassian.net` (installation `8c406017-…`, app version 2). The four paths are success, infeasible, input rejection, and network error; the Forge invocation log export is archived with the submission package. Those results describe version 2 as deployed to development, not the 2026-12-04 production deployment.
+- **Deployed to production** on 2026-12-04 13:30:27 UTC; the platform reports `Success`. See `forge deploy list` / `forge environments list` / `forge install list` in the submission package.
+- **Installed and invoked in production on 2026-12-05.** The sharing link delivered production installation `8835cb57-fb5f-4023-9e7b-77c924599128` on `one-atlas-nbhy.atlassian.net` once the earlier development installation was removed — its presence made the install page report `Installation already exists on this product` and kept the Install button disabled. Rovo then listed the three tools, and a Rovo agent invoked `evaluate-eligibility` twice. The production log reads `evaluate-eligibility ok scenario=S-C01 gate=DECIDED/FEASIBLE duration_ms=6338` and `evaluate-eligibility ok scenario=S-B06 gate=REJECTED duration_ms=5320`.
+- **Four-path acceptance was run against the development environment**, on 2026-11-25, on the same Jira site (installation `8c406017-…`, app version 2). The four paths are success, infeasible, input rejection, and network error; the Forge invocation log export is archived with the submission package. Those results describe version 2 as deployed to development, not the production deployment.
 - **Not eligible for the Runs on Atlassian program.** The platform returns `not eligible for the Runs on Atlassian program` because the app declares `permissions.external.fetch` to reach an external gateway. This is expected, not a defect, and no submission material claims otherwise.
 - **The gateway is a single external dependency.** The evaluation kernel runs outside Atlassian's boundary by design: the point of the exercise is that a verdict comes from a kernel the agent cannot rewrite. If that endpoint is unavailable, the tools fail closed with an explicit error rather than degrading to a permissive default.
 
