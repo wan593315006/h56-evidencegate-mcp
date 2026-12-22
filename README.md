@@ -60,7 +60,7 @@ Call deadline is 55 s with an abort signal. The app logs tool name, scenario id,
 
 ## Install and try
 
-Installation link is published on the Atlassian Codegeist 2026 submission page. The app requires a Jira site where you are an administrator. Rovo lists the three tools under the app in Tools → Add tools; add them to an agent before asking it anything, because an agent with no tools attached answers from its own knowledge instead of calling the gate.
+Installation link is published on the Atlassian Codegeist 2026 submission page. If the sharing link has expired, install from source with the steps below using your own Atlassian API token. The app requires a Jira site where you are an administrator. Rovo lists the three tools under the app in Tools → Add tools; add them to an agent before asking it anything, because an agent with no tools attached answers from its own knowledge instead of calling the gate.
 
 To try it locally you need the Forge CLI (`npm i -g @forge/cli`, Node 22.23+ or 24.22+) and an Atlassian API token:
 
